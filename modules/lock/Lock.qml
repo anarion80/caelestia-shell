@@ -9,14 +9,17 @@ import qs.components.misc
 import qs.services
 
 Scope {
-    Component.onCompleted: Hypr.extras.batchRequest(["j/locked"], ({
-            locked
-        }) => lock.locked = locked)
+    Component.onCompleted: Hypr.extras.batchRequest(["j/getoption misc:allow_session_lock_restore", "j/locked"], (allowRestore, locked) => {
+        if (allowRestore.bool && locked.locked)
+            SessionManager.lockRequested();
+    })
 
     WlSessionLock {
         id: lock
 
         signal unlock
+
+        onSecureChanged: SessionManager.locked = secure
 
         LockSurface {
             lock: lock
@@ -30,19 +33,15 @@ Scope {
         lock: lock
     }
 
-    Binding {
-        target: SessionManager
-        property: "locked"
-        value: lock.locked
-    }
-
     Connections {
         function onLockRequested(): void {
             lock.locked = true;
+            Qt.callLater(() => SessionManager.locked = lock.locked);
         }
 
         function onUnlockRequested(): void {
-            lock.unlock();
+            if (lock.locked)
+                lock.unlock();
         }
 
         target: SessionManager
@@ -67,7 +66,7 @@ Scope {
         // qmllint enable unresolved-type
         name: "lock"
         description: "Lock the current session"
-        onPressed: lock.locked = true
+        onPressed: SessionManager.lockRequested()
     }
 
     // qmllint disable unresolved-type
@@ -75,20 +74,20 @@ Scope {
         // qmllint enable unresolved-type
         name: "unlock"
         description: "Unlock the current session"
-        onPressed: lock.unlock()
+        onPressed: SessionManager.unlockRequested()
     }
 
     IpcHandler {
         function lock(): void {
-            lock.locked = true;
+            SessionManager.lockRequested();
         }
 
         function unlock(): void {
-            lock.unlock();
+            SessionManager.unlockRequested();
         }
 
         function isLocked(): bool {
-            return lock.locked;
+            return SessionManager.locked;
         }
 
         target: "lock"
