@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Caelestia.Config
+import Caelestia.Scheme
 import qs.components
 import qs.services
 
@@ -30,7 +31,7 @@ Column {
                 animate: true
 
                 text: "mail"
-                color: Colours.palette.m3onSurface
+                color: Colours.palette.onSurface
                 anchors.verticalCenter: parent.verticalCenter
             }
 

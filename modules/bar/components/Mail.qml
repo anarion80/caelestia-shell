@@ -5,18 +5,18 @@ import QtQuick.Layouts
 import Quickshell
 import Caelestia.Config
 import Caelestia.I18n
+import Caelestia.Scheme
 import qs.components
-import qs.components.misc
 import qs.services
 import qs.utils
 
 StyledRect {
     id: root
 
-    property color colour: Colours.palette.m3secondary
+    property color colour: Colours.palette.secondary
     readonly property alias items: mailRow
 
-    color: Colours.tPalette.m3surfaceContainer
+    color: Colours.tPalette.surfaceContainer
     radius: Tokens.rounding.full
 
     clip: true
@@ -44,8 +44,9 @@ StyledRect {
 
         spacing: 0
 
-        Ref {
-            service: MailService
+        QtObject {
+            Component.onCompleted: MailService.refCount++
+            Component.onDestruction: MailService.refCount--
         }
 
         WrappedLoader {
@@ -68,7 +69,7 @@ StyledRect {
 
             text: Tr.tr("%1").arg(MailService.unreadEmails.length)
             font: Tokens.font.body.small
-            color: Colours.palette.m3tertiary
+            color: Colours.palette.tertiary
         }
     }
 
